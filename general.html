@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Практические работы — Общий сборник</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #eef2f5;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* Боковое меню */
+        .sidebar {
+            width: 280px;
+            background: #34495e;
+            color: white;
+            overflow-y: auto;
+            padding: 15px 0;
+            flex-shrink: 0;
+            transition: transform 0.3s ease;
+            z-index: 20;
+        }
+
+        .sidebar h2 {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 0 20px;
+            margin: 10px 0 15px;
+            color: #bdc3c7;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar li {
+            margin: 0;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 12px 20px;
+            color: #ecf0f1;
+            text-decoration: none;
+            border-left: 4px solid transparent;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .sidebar a:hover {
+            background: #3d566e;
+            border-left-color: #3498db;
+        }
+
+        .sidebar a.active {
+            background: #2c3e50;
+            border-left-color: #3498db;
+            font-weight: bold;
+        }
+
+        /* Контент с iframe */
+        .content {
+            flex: 1;
+            position: relative;
+            background: #fff;
+            overflow: hidden;
+        }
+
+        .content iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        /* Заглушка, если работа не найдена */
+        .placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #7f8c8d;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .placeholder .icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+
+        .placeholder h2 {
+            margin: 0 0 10px;
+            color: #2c3e50;
+        }
+
+        .placeholder p {
+            margin: 5px 0;
+            max-width: 500px;
+        }
+
+        .placeholder code {
+            background: #ecf0f1;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        /* Плавающая кнопка-бургер для мобильных */
+        .burger {
+            display: none;
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 30;
+            background: #2c3e50;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 45px;
+            height: 45px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .burger:hover {
+            background: #1a252f;
+        }
+
+        /* Затемнение при открытом меню на мобильных */
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 15;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100%;
+                transform: translateX(-100%);
+                box-shadow: 2px 0 10px rgba(0,0,0,0.3);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .burger {
+                display: flex;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Плавающая кнопка-бургер (видна только на мобильных) -->
+    <button class="burger" id="burgerBtn" aria-label="Меню">☰</button>
+
+    <!-- Боковое меню -->
+    <nav class="sidebar" id="sidebar">
+        <h2>Список работ</h2>
+        <ul id="workList">
+            <!-- Пункты меню будут добавлены через JS -->
+        </ul>
+    </nav>
+
+    <!-- Область просмотра -->
+    <main class="content" id="contentArea">
+        <!-- Сюда загружается iframe -->
+    </main>
+
+    <div class="overlay" id="overlay"></div>
+
+    <script>
+        const works = [
+            { file: "Work No. 1.html", title: "Практическая работа №1" },
+            { file: "Work No. 2.html", title: "Практическая работа №2" },
+            { file: "Work No. 3.html", title: "Практическая работа №3" },
+            { file: "Work No. 4.html", title: "Практическая работа №4" },
+            { file: "Work No. 5.html", title: "Практическая работа №5" },
+            { file: "Work No. 6.html", title: "Практическая работа №6" },
+            { file: "Work No. 7.html", title: "Практическая работа №7" },
+            { file: "Work No. 8.html", title: "Практическая работа №8" },
+            { file: "Work No. 9.html", title: "Практическая работа №9" },
+            { file: "Work No. 10.html", title: "Практическая работа №10" },
+            { file: "Work No. 11.html", title: "Практическая работа №11" },
+            { file: "Work No. 12.html", title: "Практическая работа №12" },
+            { file: "Work No. 13.html", title: "Практическая работа №13" },
+            { file: "Work No. 14.html", title: "Практическая работа №14" },
+            { file: "Work No. 15.html", title: "Практическая работа №15" },
+            { file: "Work No. 16.html", title: "Практическая работа №16" },
+            { file: "Work No. 17.html", title: "Практическая работа №17" },
+            { file: "Work No. 18.html", title: "Практическая работа №18" },
+            { file: "Work No. 19.html", title: "Практическая работа №19" },
+            { file: "Work No. 20.html", title: "Практическая работа №20" },
+            { file: "Work No. 21.html", title: "Практическая работа №21" },
+            { file: "Work No. 22-24.html", title: "Практическая работа №22-24" },
+            { file: "Work No. 23.html", title: "Практическая работа №23" },
+            { file: "Work No. 25.html", title: "Практическая работа №25" },
+            { file: "Work No. 26.html", title: "Практическая работа №26" },
+            { file: "Work No. 27.html", title: "Практическая работа №27" },
+            { file: "Work No. 28.html", title: "Практическая работа №28" },
+            { file: "Work No. 29.html", title: "Практическая работа №29" },
+            { file: "Work No. 30-31, 34-36.html", title: "Практическая работа №30-31, 34-36" },
+            { file: "Work No. 32.html", title: "Практическая работа №32" },
+            { file: "Work No. 33.html", title: "Практическая работа №33" },
+            { file: "Work No. 37.html", title: "Практическая работа №37" },
+            { file: "Work No. 38.html", title: "Практическая работа №38" },
+            { file: "Work No. 39.html", title: "Практическая работа №39" },
+            { file: "Work No. 40.html", title: "Практическая работа №40" },
+            { file: "Work No. 41.html", title: "Практическая работа №41" },
+            { file: "Work No. 42.html", title: "Практическая работа №42" },
+            { file: "Work No. 43.html", title: "Практическая работа №43" },
+            { file: "Work No. 44.html", title: "Практическая работа №44" },
+            { file: "Work No. 45.html", title: "Практическая работа №45" },
+            { file: "Work No. 46.html", title: "Практическая работа №46" },
+            { file: "Work No. 47.html", title: "Практическая работа №47" },
+            { file: "Work No. 48.html", title: "Практическая работа №48" },
+            { file: "Work No. 49.html", title: "Практическая работа №49" },
+            { file: "Work No. 50.html", title: "Практическая работа №50" },
+            { file: "Work No. 51.html", title: "Практическая работа №51" },
+            { file: "Work No. 52.html", title: "Практическая работа №52" },
+            { file: "Work No. 53.html", title: "Практическая работа №53" },
+            { file: "Work No. 54.html", title: "Практическая работа №54" },
+
+
+        ];
+
+
+        const sidebar = document.getElementById('sidebar');
+        const workList = document.getElementById('workList');
+        const contentArea = document.getElementById('contentArea');
+        const burgerBtn = document.getElementById('burgerBtn');
+        const overlay = document.getElementById('overlay');
+
+        let currentIndex = -1;
+
+        // Построение меню
+        function buildMenu() {
+            workList.innerHTML = '';
+            works.forEach((work, index) => {
+                const li = document.createElement('li');
+                const a = document.createElement('a');
+                a.href = '#';
+                a.textContent = work.title;
+                a.dataset.index = index;
+                a.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    loadWork(index);
+                    closeSidebarOnMobile();
+                });
+                li.appendChild(a);
+                workList.appendChild(li);
+            });
+        }
+
+        // Загрузка работы в iframe
+        function loadWork(index) {
+            if (index < 0 || index >= works.length) return;
+
+            const work = works[index];
+            currentIndex = index;
+
+            document.querySelectorAll('#workList a').forEach((a, i) => {
+                a.classList.toggle('active', i === index);
+            });
+
+            contentArea.innerHTML = '';
+            const iframe = document.createElement('iframe');
+            iframe.src = work.file;
+            iframe.title = work.title;
+            iframe.loading = 'lazy';
+
+            iframe.addEventListener('error', () => {
+                showPlaceholder(work);
+            });
+
+            contentArea.appendChild(iframe);
+        }
+
+        // Заглушка, если файл не найден
+        function showPlaceholder(work) {
+            contentArea.innerHTML = `
+                <div class="placeholder">
+                    <div class="icon">📄</div>
+                    <h2>Файл не найден</h2>
+                    <p>Не удалось загрузить файл <code>${work.file}</code>.</p>
+                    <p>Убедитесь, что он находится в той же папке, что и <code>general.html</code>.</p>
+                </div>
+            `;
+        }
+
+        // Мобильное меню
+        function openSidebar() {
+            sidebar.classList.add('open');
+            overlay.classList.add('active');
+        }
+
+        function closeSidebar() {
+            sidebar.classList.remove('open');
+            overlay.classList.remove('active');
+        }
+
+        function closeSidebarOnMobile() {
+            if (window.innerWidth <= 768) {
+                closeSidebar();
+            }
+        }
+
+        burgerBtn.addEventListener('click', () => {
+            if (sidebar.classList.contains('open')) {
+                closeSidebar();
+            } else {
+                openSidebar();
+            }
+        });
+
+        overlay.addEventListener('click', closeSidebar);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeSidebar();
+        });
+
+        // Инициализация
+        function init() {
+            buildMenu();
+
+            if (works.length > 0) {
+                loadWork(0);
+            } else {
+                contentArea.innerHTML = `
+                    <div class="placeholder">
+                        <div class="icon">📭</div>
+                        <h2>Нет добавленных работ</h2>
+                        <p>Откройте <code>general.html</code> и добавьте файлы в массив <code>works</code>.</p>
+                    </div>
+                `;
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
